@@ -1,0 +1,264 @@
+<div class="case">
+  <h2>🔓 ОТКРЫТИЕ КЕЙСА</h2>
+
+  <div class="case-window">
+    <div class="case-line"></div>
+    <div id="items" class="items"></div>
+  </div>
+
+  <button id="openBtn" onclick="openCase()">
+    ОТКРЫТЬ КЕЙС — 100 🪙
+  </button>
+
+  <div id="caseResult">Выбери кейс</div>
+</div>
+
+<style>
+.case {
+  text-align: center;
+  color: white;
+  max-width: 700px;
+  margin: auto;
+}
+
+.case-window {
+  position: relative;
+  height: 150px;
+  overflow: hidden;
+  margin: 20px 0;
+
+  background: #0d131d;
+  border: 2px solid #29364a;
+  border-radius: 15px;
+}
+
+.case-line {
+  position: absolute;
+  z-index: 5;
+
+  left: 50%;
+  top: 0;
+
+  width: 3px;
+  height: 100%;
+
+  background: white;
+  box-shadow: 0 0 12px white;
+}
+
+.items {
+  display: flex;
+  position: absolute;
+  left: 0;
+  top: 15px;
+
+  height: 120px;
+
+  transform: translateX(0);
+}
+
+.case-item {
+  flex-shrink: 0;
+
+  width: 120px;
+  height: 120px;
+
+  margin: 0 5px;
+
+  border-radius: 12px;
+
+  background: #182232;
+  border: 2px solid #33445c;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 42px;
+}
+
+.case-item span {
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.common {
+  border-color: #bfc7d5;
+}
+
+.rare {
+  border-color: #4da6ff;
+}
+
+.epic {
+  border-color: #a45cff;
+}
+
+.legend {
+  border-color: #ff9d3d;
+}
+
+#openBtn {
+  padding: 15px 35px;
+
+  border: 0;
+  border-radius: 12px;
+
+  background: #159bd7;
+  color: white;
+
+  font-size: 17px;
+  font-weight: bold;
+
+  cursor: pointer;
+}
+
+#openBtn:disabled {
+  opacity: .5;
+}
+
+#caseResult {
+  margin-top: 15px;
+  font-size: 18px;
+}
+</style>
+
+<script>
+
+const caseSkins = [
+
+  ["🔫","Desert Eagle","common"],
+  ["🔫","P350","common"],
+  ["⚡","AKR","rare"],
+  ["🔫","UMP45","rare"],
+  ["🔥","M4","epic"],
+  ["🎯","AWM","epic"],
+  ["💎","Karambit","legend"]
+
+];
+
+let opening = false;
+
+function randomSkin() {
+
+  const r = Math.random();
+
+  if (r < 0.50)
+    return caseSkins[Math.floor(Math.random() * 2)];
+
+  if (r < 0.80)
+    return caseSkins[2 + Math.floor(Math.random() * 2)];
+
+  if (r < 0.97)
+    return caseSkins[4 + Math.floor(Math.random() * 2)];
+
+  return caseSkins[6];
+
+}
+
+function openCase() {
+
+  if (opening) return;
+
+  opening = true;
+
+  const button =
+    document.getElementById("openBtn");
+
+  const items =
+    document.getElementById("items");
+
+  const result =
+    document.getElementById("caseResult");
+
+  button.disabled = true;
+
+  result.textContent =
+    "🎡 Открытие кейса...";
+
+  items.style.transition = "none";
+
+  items.style.transform =
+    "translateX(0)";
+
+  items.innerHTML = "";
+
+  // Создаём длинную ленту
+  let selectedIndex = 35;
+
+  for (let i = 0; i < 45; i++) {
+
+    let skin;
+
+    if (i === selectedIndex) {
+
+      skin = randomSkin();
+
+    } else {
+
+      skin =
+        caseSkins[
+          Math.floor(
+            Math.random() *
+            caseSkins.length
+          )
+        ];
+
+    }
+
+    const div =
+      document.createElement("div");
+
+    div.className =
+      "case-item " + skin[2];
+
+    div.innerHTML =
+      skin[0] +
+      "<span>" +
+      skin[1] +
+      "</span>";
+
+    items.appendChild(div);
+  }
+
+  // Один элемент = 130px
+  const itemWidth = 130;
+
+  // Центр выбранного предмета
+  const target =
+    selectedIndex * itemWidth -
+    270 +
+    Math.floor(Math.random() * 30);
+
+  setTimeout(() => {
+
+    items.style.transition =
+      "transform 5s cubic-bezier(.08,.7,.12,1)";
+
+    items.style.transform =
+      "translateX(-" + target + "px)";
+
+  }, 100);
+
+  setTimeout(() => {
+
+    const winner =
+      items.children[selectedIndex];
+
+    const name =
+      winner.querySelector("span").textContent;
+
+    result.innerHTML =
+      "🎉 Выпал скин: <b>" +
+      name +
+      "</b>";
+
+    button.disabled = false;
+    opening = false;
+
+  }, 5300);
+
+}
+
+</script>
